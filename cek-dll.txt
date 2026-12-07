@@ -1,0 +1,11 @@
+OK    ffmpeg.exe hanya DLL Windows/ffmpeg (10 buah)
+OK    ffprobe.exe hanya DLL Windows/ffmpeg (10 buah)
+OK    avcodec-63.dll hanya DLL Windows/ffmpeg (6 buah)
+OK    avdevice-63.dll hanya DLL Windows/ffmpeg (12 buah)
+OK    avfilter-12.dll hanya DLL Windows/ffmpeg (12 buah)
+OK    avformat-63.dll hanya DLL Windows/ffmpeg (4 buah)
+OK    avutil-61.dll hanya DLL Windows/ffmpeg (6 buah)
+OK    swresample-7.dll hanya DLL Windows/ffmpeg (3 buah)
+OK    swscale-10.dll hanya DLL Windows/ffmpeg (3 buah)
+-rw-r--r-- 1 runner runner  22274111 Dec  7 08:30 ffmpeg-win64.zip
+-rw-r--r-- 1 runner runner 105743418 Dec  7 08:30 sumber-ffmpeg-win.tar.gz

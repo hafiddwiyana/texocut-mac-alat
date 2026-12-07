@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      # libgcc_s.a JANGAN dihapus: g++ butuh untuk tes compiler; libgcc dibuat statis lewat -static-libgcc saat link ffmpeg (dicek cek-dll.sh).
       - name: Alat bantu rakit (mingw-w64, runtime C++/OpenMP/pthread HANYA statis)
         run: |
           mkdir -p "$HOME/log"
@@ -25,7 +26,7 @@ jobs:
           sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
           sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
           sudo find /usr/lib/gcc/x86_64-w64-mingw32 /usr/x86_64-w64-mingw32/lib \( -name 'libstdc++*.dll.a' -o -name 'libgomp*.dll.a' \
-            -o -name 'libwinpthread*.dll.a' -o -name 'libgcc_s.a' -o -name 'libssp*.dll.a' -o -name 'libatomic*.dll.a' -o -name 'libquadmath*.dll.a' \) -print -delete
+            -o -name 'libwinpthread*.dll.a' -o -name 'libssp*.dll.a' -o -name 'libatomic*.dll.a' -o -name 'libquadmath*.dll.a' \) -print -delete
           { lsb_release -a; x86_64-w64-mingw32-gcc --version; meson --version; cmake --version | head -1; nasm -v; } 2>&1 | tee "$HOME/log/mesin.txt"
       - name: Rakit ffmpeg
         run: set -o pipefail; bash ffmpeg-win/rakit.sh "$HOME/rakit" > "$HOME/log/rakit.txt" 2>&1 || { tail -150 "$HOME/log/rakit.txt"; exit 1; }

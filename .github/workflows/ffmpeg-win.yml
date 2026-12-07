@@ -1,0 +1,79 @@
+name: ffmpeg-win
+# Rakit ffmpeg Windows 64-bit sendiri (resep: ffmpeg-win/), tes di mesin Windows, terbitkan program + kode sumber lengkap.
+# Release dibuat dulu sebagai "pre-release BELUM DITES"; baru jadi rilis biasa kalau tes Windows lulus.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ffmpeg-win/**', '.github/workflows/ffmpeg-win.yml']
+permissions:
+  contents: write
+concurrency: ffmpeg-win
+env:
+  TAG: ffmpeg-win-${{ github.run_number }}
+jobs:
+  rakit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Alat bantu rakit (mingw-w64, runtime C++/OpenMP/pthread HANYA statis)
+        run: |
+          mkdir -p "$HOME/log"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mingw-w64 nasm ninja-build cmake pkg-config autoconf automake libtool python3 zip
+          pipx install meson
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+          sudo find /usr/lib/gcc/x86_64-w64-mingw32 /usr/x86_64-w64-mingw32/lib \( -name 'libstdc++*.dll.a' -o -name 'libgomp*.dll.a' \
+            -o -name 'libwinpthread*.dll.a' -o -name 'libgcc_s.a' -o -name 'libssp*.dll.a' -o -name 'libatomic*.dll.a' -o -name 'libquadmath*.dll.a' \) -print -delete
+          { lsb_release -a; x86_64-w64-mingw32-gcc --version; meson --version; cmake --version | head -1; nasm -v; } 2>&1 | tee "$HOME/log/mesin.txt"
+      - name: Rakit ffmpeg
+        run: set -o pipefail; bash ffmpeg-win/rakit.sh "$HOME/rakit" > "$HOME/log/rakit.txt" 2>&1 || { tail -150 "$HOME/log/rakit.txt"; exit 1; }
+      - name: Cek DLL (tidak boleh butuh DLL non-Windows)
+        run: set -o pipefail; bash ffmpeg-win/cek-dll.sh "$HOME/rakit/hasil" | tee "$HOME/log/cek-dll.txt"
+      - name: Pre-release BELUM DITES
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$HOME/rakit/hasil" && zip -q -9 ../ffmpeg-win64.zip * && cd ..
+          sha256sum ffmpeg-win64.zip sumber-ffmpeg-win.tar.gz | tee sha256.txt
+          ls -la ffmpeg-win64.zip sumber-ffmpeg-win.tar.gz | tee -a "$HOME/log/cek-dll.txt"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "ffmpeg windows x64 #${{ github.run_number }} (BELUM DITES)" \
+            --notes "FFmpeg (GPLv3) untuk Windows 64-bit, dirakit dari resep folder ffmpeg-win/. Kode sumber lengkap: sumber-ffmpeg-win.tar.gz." \
+            ffmpeg-win64.zip sumber-ffmpeg-win.tar.gz sha256.txt
+      - name: Simpan log ke cabang log-ffmpeg-win
+        if: always()
+        run: |
+          tail -400 "$HOME/log/rakit.txt" > "$HOME/log/rakit-akhir.txt" 2>/dev/null || true; rm -f "$HOME/log/rakit.txt"
+          git checkout --orphan log-ffmpeg-win && git rm -rfq --cached . && cp "$HOME/log"/* . 2>/dev/null
+          git add -f -- *.txt
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "log rakit ${{ github.run_number }}" && git push -qf origin log-ffmpeg-win
+
+  tes:
+    needs: rakit
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Ambil hasil rakit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ff" "$RUNNER_TEMP/log" && cd "$RUNNER_TEMP/ff"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p ffmpeg-win64.zip -p sha256.txt
+          grep ffmpeg-win64.zip sha256.txt | sha256sum -c - && unzip -q ffmpeg-win64.zip -d hasil
+      - name: Tes ffmpeg di Windows
+        run: set -o pipefail; TES_FOTO="$RUNNER_TEMP/log" bash ffmpeg-win/tes.sh "$RUNNER_TEMP/ff/hasil" 2>&1 | tee "$RUNNER_TEMP/log/tes.txt"
+      - name: Jadikan rilis biasa (tes lulus)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --title "ffmpeg windows x64 #${{ github.run_number }}"
+      - name: Simpan log tes ke cabang log-ffmpeg-win
+        if: always()
+        run: |
+          git fetch -q origin log-ffmpeg-win && git checkout -q -B log-ffmpeg-win FETCH_HEAD
+          cp "$RUNNER_TEMP/log"/* . 2>/dev/null; git add -f -- tes.txt $(ls caption.png 2>/dev/null)
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "log tes ${{ github.run_number }}" && git push -q origin log-ffmpeg-win

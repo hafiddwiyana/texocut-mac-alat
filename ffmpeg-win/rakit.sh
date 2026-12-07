@@ -20,6 +20,7 @@ ar = '$T-ar'
 strip = '$T-strip'
 windres = '$T-windres'
 nm = '$T-nm'
+dlltool = '$T-dlltool'
 pkg-config = 'pkg-config'
 [host_machine]
 system = 'windows'

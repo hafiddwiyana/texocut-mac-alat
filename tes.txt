@@ -1,0 +1,70 @@
+ffmpeg version d838f9f-texocut-win Copyright (c) 2000-2026 the FFmpeg developers
+built with gcc 13-posix (GCC)
+configuration: --prefix=/home/runner/rakit/ffmpeg --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- --pkg-config=pkg-config --pkg-config-flags=--static --extra-cflags=-I/home/runner/rakit/pasang/include --extra-ldflags='-L/home/runner/rakit/pasang/lib -static-libgcc -static-libstdc++' --extra-libs=-lgomp --extra-version=texocut-win --enable-gpl --enable-version3 --enable-shared --disable-static --disable-autodetect --disable-debug --disable-doc --disable-ffplay --disable-network --enable-w32threads --enable-zlib --enable-mediafoundation --enable-d3d11va --enable-dxva2 --enable-ffnvcodec --enable-cuda --enable-nvdec --enable-nvenc --enable-amf --enable-libvpl --enable-vulkan --enable-libplacebo --enable-libx264 --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libdav1d
+      ukuran folder: 51 MB
+OK    99 filter engine lengkap
+OK    encoder libx264
+OK    encoder h264_nvenc
+OK    encoder h264_amf
+OK    encoder h264_qsv
+OK    encoder h264_mf
+OK    encoder aac
+OK    encoder aac_mf
+OK    encoder pcm_s16le
+OK    encoder pcm_f32le
+OK    encoder png
+OK    encoder rawvideo
+OK    encoder flac
+OK    encoder opus
+OK    decoder h264
+OK    decoder hevc
+OK    decoder libdav1d
+OK    decoder vp9
+OK    decoder mjpeg
+OK    decoder png
+OK    decoder webp
+OK    decoder aac
+OK    decoder mp3float
+OK    decoder opus
+OK    decoder flac
+OK    decoder pcm_s16le
+OK    decoder pcm_s16be
+OK    decoder pcm_s24le
+OK    decoder prores
+OK    hwaccel cuda
+OK    hwaccel dxva2
+OK    hwaccel d3d11va
+OK    hwaccel qsv
+OK    hwaccel vulkan
+OK    encode x264+aac
+      durasi a.mp4 = 3.000000
+OK    durasi 3 s
+OK    filter lut3d
+OK    filter bilateral
+OK    filter perspective
+OK    filter eq
+OK    filter cas
+OK    filter gblur
+OK    filter unsharp
+OK    filter exposure
+OK    filter geq
+OK    filter zoompan
+OK    filter putar-potong
+OK    filter afftdn
+OK    filter afir-ok
+OK    filter loudnorm
+OK    filter deesser
+OK    filter agate
+OK    filter ebur128
+OK    vidstab deteksi
+OK    vidstab terapkan
+OK    filter arnndn
+OK    caption (ass)
+OK    tulisan caption benar-benar tergambar (terang 209)
+INFO  h264_mf (Media Foundation) encode JALAN
+INFO  aac_mf encode JALAN
+INFO  Vulkan tidak ada di runner (wajar, tanpa GPU): Error parsing global options: Generic error in an external library
+INFO  x264 1080x1920 10 dtk selesai dalam 6.8 dtk
+INFO  vidstabdetect 1080x1920 10 dtk selesai dalam 2.0 dtk (OpenMP)
+
+SEMUA LULUS

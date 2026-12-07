@@ -68,13 +68,21 @@ jobs:
           grep ffmpeg-win64.zip sha256.txt | sha256sum -c - && unzip -q ffmpeg-win64.zip -d hasil
       - name: Tes ffmpeg di Windows
         run: set -o pipefail; TES_FOTO="$RUNNER_TEMP/log" bash ffmpeg-win/tes.sh "$RUNNER_TEMP/ff/hasil" 2>&1 | tee "$RUNNER_TEMP/log/tes.txt"
-      - name: Jadikan rilis biasa (tes lulus)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --title "ffmpeg windows x64 #${{ github.run_number }}"
       - name: Simpan log tes ke cabang log-ffmpeg-win
         if: always()
         run: |
           git fetch -q origin log-ffmpeg-win && git checkout -q -B log-ffmpeg-win FETCH_HEAD
           cp "$RUNNER_TEMP/log"/* . 2>/dev/null; git add -f -- tes.txt $(ls caption.png 2>/dev/null)
           git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "log tes ${{ github.run_number }}" && git push -q origin log-ffmpeg-win
+
+  terbit:
+    needs: tes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Jadikan rilis biasa (tes Windows lulus)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F prerelease=false -f name="ffmpeg windows x64 #${{ github.run_number }}" --jq '.name + " prerelease=" + (.prerelease|tostring)'
